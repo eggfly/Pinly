@@ -3,7 +3,6 @@ import { ESP32_PINS } from '@/data/esp32/pins'
 import { ESP32_S3_PINS } from '@/data/esp32-s3/pins'
 import { PICO2040_PINS } from '@/data/pico2040/pins'
 import { STM32_PINS } from '@/data/stm32/pins'
-import { MCU51_PINS } from '@/data/mcu51/pins'
 import i18n from '@/i18n/config'
 
 // 获取微控制器的引脚定义
@@ -17,8 +16,6 @@ export function getMCUPins(mcu: MCUType): PinDefinition[] {
       return PICO2040_PINS
     case MCUType.STM32:
       return STM32_PINS
-    case MCUType.MCU51:
-      return MCU51_PINS
     default:
       return []
   }
@@ -56,7 +53,7 @@ export function checkPinConflicts(allocations: PinAllocation[], mcu: MCUType): C
 }
 
 // 检查功能冲突
-export function checkFunctionConflicts(allocations: PinAllocation[], mcu: MCUType): ConflictInfo[] {
+export function checkFunctionConflicts(allocations: PinAllocation[]): ConflictInfo[] {
   const conflicts: ConflictInfo[] = []
   
   // 检查不兼容的功能组合
@@ -225,7 +222,7 @@ export function checkAllConflicts(allocations: PinAllocation[], mcu: MCUType): C
   
   // 检查各种类型的冲突
   conflicts.push(...checkPinConflicts(allocations, mcu))
-  conflicts.push(...checkFunctionConflicts(allocations, mcu))
+  conflicts.push(...checkFunctionConflicts(allocations))
   conflicts.push(...checkElectricalConflicts(allocations, mcu))
   
   // ESP32-S3 特定的设计规则检查

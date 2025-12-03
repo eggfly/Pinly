@@ -43,7 +43,7 @@ export default {
   // 引脚分配器
   allocator: {
     title: '交互式引脚分配器',
-    subtitle: '拖拽式引脚分配，可视化芯片布局',
+    subtitle: '可视化芯片布局和引脚分配',
     esp32S3Title: 'ESP32-S3 QFN 引脚分配器',
     esp32S3Subtitle: 'ESP32-S3 QFN-56 封装芯片引脚可视化分配工具',
     classicTitle: '引脚分配器',
@@ -60,15 +60,25 @@ export default {
     pinList: '引脚列表',
   },
 
+  // 设备类型
+  deviceType: {
+    chip: '芯片',
+    board: '开发板',
+  },
+
   // 微控制器类型
   mcu: {
     esp32: 'ESP32',
-    esp32DevKit: 'ESP32 (DevKit)',
-    esp32S3: 'ESP32-S3',
-    esp32S3QFN: 'ESP32-S3 (QFN)',
+    esp32chip: 'ESP32',
+    esp32devkitc: 'ESP32-DevKitC',
+    esp32s3: 'ESP32-S3',
+    esp32s3chip: 'ESP32-S3',
+    esp32s3devkitc: 'ESP32-S3 DevKitC',
+    rp2040: 'RP2040',
+    rp2040chip: 'RP2040',
+    rp2040pico: 'Raspberry Pi Pico',
     pico2040: 'Pico 2040',
     stm32: 'STM32',
-    mcu51: '51单片机',
   },
 
   // 引脚类型
@@ -173,7 +183,7 @@ export default {
   // 页脚
   footer: {
     copyright: '© 2025 Pinly - 开源通用引脚分配工具',
-    supported: '支持 ESP32、ESP32-S3、Pico 2040、STM32、51单片机等微控制器',
+    supported: '支持 ESP32、ESP32-S3、Pico 2040、RP2040 等微控制器',
   },
 }
 

@@ -64,7 +64,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           
           <Space>
             <a 
-              href="https://github.com/eggfly/uPinPlanner" 
+              href="https://github.com/eggfly/uPinly" 
               target="_blank" 
               rel="noopener noreferrer"
               className="text-gray-600 hover:text-primary-600"

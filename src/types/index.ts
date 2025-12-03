@@ -33,7 +33,6 @@ export enum MCUType {
   ESP32_S3 = 'esp32-s3',
   PICO2040 = 'pico2040',
   STM32 = 'stm32',
-  MCU51 = 'mcu51',
 }
 
 // IO 驱动类型

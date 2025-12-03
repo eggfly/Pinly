@@ -11,6 +11,7 @@ const { Title, Text } = Typography
 const { Option } = Select
 
 const PinAllocator: React.FC = () => {
+  const { t } = useTranslation()
   const {
     selectedMCU,
     setSelectedMCU,
@@ -25,6 +26,23 @@ const PinAllocator: React.FC = () => {
     filterType,
     setFilterType,
   } = usePinStore()
+
+  // 获取所有注册的芯片和开发板（用于下拉列表）
+  const allChips = getAllChipMetadata();
+  const mainChipIds = new Set([
+    'esp32-chip',
+    'esp32-devkitc',
+    'esp32-s3-chip',
+    'esp32-s3-devkitc',
+    'rp2040-chip',
+    'rp2040-pico',
+  ]);
+  const availableChips = allChips.filter(c => mainChipIds.has(c.id) && c.deviceType);
+  const sortedChips = [...availableChips].sort((a, b) => {
+    if (a.deviceType === DeviceType.BOARD && b.deviceType === DeviceType.CHIP) return -1;
+    if (a.deviceType === DeviceType.CHIP && b.deviceType === DeviceType.BOARD) return 1;
+    return a.name.localeCompare(b.name);
+  });
 
   const [selectedPin, setSelectedPin] = useState<string | null>(null)
 
@@ -116,7 +134,6 @@ const PinAllocator: React.FC = () => {
               <Option value={MCUType.ESP32}>ESP32</Option>
               <Option value={MCUType.PICO2040}>Pico 2040</Option>
               <Option value={MCUType.STM32}>STM32</Option>
-              <Option value={MCUType.MCU51}>51单片机</Option>
             </Select>
             
             <Input

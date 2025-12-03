@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Card, Button, Space, Typography, Row, Col, message, Select } from 'antd'
+import { Card, Button, Space, Typography, Row, Col, message, Select, Tag } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { 
   SaveOutlined,
@@ -9,6 +9,8 @@ import {
 import { usePinStore } from '@/stores/usePinStore'
 import { MCUType, PinFunction, PinDefinition } from '@/types'
 import { getMCUPins, checkAllConflicts } from '@/utils/conflictChecker'
+import { getChip, getAllChipMetadata } from '@/core/registry'
+import { DeviceType } from '@/core/types'
 import ChipVisualizationSVG from './ChipVisualizationSVG'
 import ESP32S3QFNVisualization from './ESP32S3QFNVisualization'
 import PinTableList from './PinTableList'
@@ -36,7 +38,24 @@ const InteractivePinAllocator: React.FC = () => {
   const [showSummary, setShowSummary] = useState(false)
   const [hoveredPin, setHoveredPin] = useState<string | null>(null)
 
-  // 获取当前MCU的引脚定义
+  // 获取所有注册的芯片和开发板（用于下拉列表）
+  const allChips = getAllChipMetadata();
+  const mainChipIds = new Set([
+    'esp32-chip',
+    'esp32-devkitc',
+    'esp32-s3-chip',
+    'esp32-s3-devkitc',
+    'rp2040-chip',
+    'rp2040-pico',
+  ]);
+  const availableChips = allChips.filter(c => mainChipIds.has(c.id) && c.deviceType);
+  const sortedChips = [...availableChips].sort((a, b) => {
+    if (a.deviceType === DeviceType.BOARD && b.deviceType === DeviceType.CHIP) return -1;
+    if (a.deviceType === DeviceType.CHIP && b.deviceType === DeviceType.BOARD) return 1;
+    return a.name.localeCompare(b.name);
+  });
+
+  // 获取当前MCU的引脚定义（兼容旧系统）
   const pins = getMCUPins(selectedMCU)
   
   // 调试日志
@@ -123,14 +142,43 @@ const InteractivePinAllocator: React.FC = () => {
             <Select
               value={selectedMCU}
               onChange={setSelectedMCU}
-              style={{ width: 200 }}
+              style={{ width: 300 }}
               placeholder={t('allocator.selectMCU')}
             >
-              <Option value={MCUType.ESP32}>{t('mcu.esp32DevKit')}</Option>
-              <Option value={MCUType.ESP32_S3}>{t('mcu.esp32S3QFN')}</Option>
-              <Option value={MCUType.PICO2040}>{t('mcu.pico2040')}</Option>
-              <Option value={MCUType.STM32}>{t('mcu.stm32')}</Option>
-              <Option value={MCUType.MCU51}>{t('mcu.mcu51')}</Option>
+              {sortedChips.map(chip => {
+                const deviceTypeLabel = chip.deviceType === DeviceType.BOARD 
+                  ? t('deviceType.board') 
+                  : t('deviceType.chip');
+                const deviceTypeColor = chip.deviceType === DeviceType.BOARD ? 'blue' : 'green';
+                
+                // 将新的芯片 ID 映射到旧的 MCUType（为了兼容）
+                let mcuType: MCUType | null = null;
+                if (chip.id === 'esp32-chip' || chip.id === 'esp32-devkitc') {
+                  mcuType = MCUType.ESP32;
+                } else if (chip.id === 'esp32-s3-chip' || chip.id === 'esp32-s3-devkitc') {
+                  mcuType = MCUType.ESP32_S3;
+                } else if (chip.id === 'rp2040-chip' || chip.id === 'rp2040-pico') {
+                  mcuType = MCUType.PICO2040;
+                }
+                
+                if (!mcuType) return null;
+                
+                // 根据芯片 ID 获取 i18n 翻译名称
+                const i18nKey = `mcu.${chip.id.replace(/-/g, '')}`;
+                const translatedName = t(i18nKey);
+                const displayName = translatedName !== i18nKey ? translatedName : chip.name;
+                
+                return (
+                  <Option key={chip.id} value={mcuType}>
+                    <Space>
+                      <span>{displayName}</span>
+                      <Tag color={deviceTypeColor} size="small">
+                        {deviceTypeLabel}
+                      </Tag>
+                    </Space>
+                  </Option>
+                );
+              })}
             </Select>
             
             <Button 

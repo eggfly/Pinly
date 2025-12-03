@@ -1,8 +1,8 @@
 #!/bin/bash
 
-# uPinPlanner 项目快速设置脚本
+# uPinly 项目快速设置脚本
 
-echo "🚀 正在设置 uPinPlanner 项目..."
+echo "🚀 正在设置 uPinly 项目..."
 
 # 检查 Node.js 版本
 echo "📋 检查 Node.js 版本..."

@@ -43,7 +43,7 @@ export default {
   // Pin allocator
   allocator: {
     title: 'Interactive Pin Allocator',
-    subtitle: 'Drag-and-drop pin allocation with visual chip layout',
+    subtitle: 'Pin allocation with visual chip layout',
     esp32S3Title: 'ESP32-S3 QFN Pin Allocator',
     esp32S3Subtitle: 'ESP32-S3 QFN-56 package chip pin visual allocation tool',
     classicTitle: 'Pin Allocator',
@@ -60,15 +60,25 @@ export default {
     pinList: 'Pin List',
   },
 
+  // Device types
+  deviceType: {
+    chip: 'Chip',
+    board: 'Dev Board',
+  },
+
   // Microcontroller types
   mcu: {
     esp32: 'ESP32',
-    esp32DevKit: 'ESP32 (DevKit)',
-    esp32S3: 'ESP32-S3',
-    esp32S3QFN: 'ESP32-S3 (QFN)',
+    esp32chip: 'ESP32',
+    esp32devkitc: 'ESP32-DevKitC',
+    esp32s3: 'ESP32-S3',
+    esp32s3chip: 'ESP32-S3',
+    esp32s3devkitc: 'ESP32-S3 DevKitC',
+    rp2040: 'RP2040',
+    rp2040chip: 'RP2040',
+    rp2040pico: 'Raspberry Pi Pico',
     pico2040: 'Pico 2040',
     stm32: 'STM32',
-    mcu51: '51 MCU',
   },
 
   // Pin types
@@ -173,7 +183,7 @@ export default {
   // Footer
   footer: {
     copyright: '© 2025 Pinly - Open Source Universal Pin Allocation Tool',
-    supported: 'Supports ESP32, ESP32-S3, Pico 2040, STM32, 51 MCU and other microcontrollers',
+    supported: 'Supports ESP32, ESP32-S3, Pico 2040, RP2040 and other microcontrollers',
   },
 }
 

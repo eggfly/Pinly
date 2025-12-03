@@ -12,8 +12,8 @@
 
 ```bash
 # 克隆项目
-git clone https://github.com/eggfly/uPinPlanner.git
-cd uPinPlanner
+git clone https://github.com/eggfly/uPinly.git
+cd uPinly
 
 # 安装依赖
 npm install
@@ -44,7 +44,7 @@ yarn dev:debug
 ## 项目结构说明
 
 ```
-uPinPlanner/
+uPinly/
 ├── src/
 │   ├── components/          # React组件
 │   │   ├── PinAllocator/   # 引脚分配器组件
