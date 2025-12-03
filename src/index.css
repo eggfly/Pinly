@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  
+  body {
+    @apply bg-gray-50 text-gray-900;
+  }
+}
+
+@layer components {
+  .pin-card {
+    @apply bg-white rounded-lg shadow-sm border border-gray-200 p-4 transition-all duration-200 hover:shadow-md;
+  }
+  
+  .pin-card.selected {
+    @apply border-primary-500 shadow-lg ring-2 ring-primary-200;
+  }
+  
+  .pin-card.conflict {
+    @apply border-red-500 bg-red-50;
+  }
+  
+  .pin-card.allocated {
+    @apply border-green-500 bg-green-50;
+  }
+  
+  .pin-type-digital {
+    @apply bg-pin-digital text-white;
+  }
+  
+  .pin-type-analog {
+    @apply bg-pin-analog text-white;
+  }
+  
+  .pin-type-power {
+    @apply bg-pin-power text-white;
+  }
+  
+  .pin-type-ground {
+    @apply bg-pin-ground text-white;
+  }
+  
+  .pin-type-communication {
+    @apply bg-pin-communication text-white;
+  }
+  
+  .pin-type-reserved {
+    @apply bg-pin-reserved text-white;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
