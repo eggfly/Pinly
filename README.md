@@ -1,4 +1,149 @@
-# uPinPlanner - 通用引脚分配工具
+# uPinly - Universal Pin Allocation Tool
+
+An open-source universal pin GUI allocation tool that supports pin allocation and IO checking for various microcontrollers including ESP32, Pico 2040, STM32, 51 MCU, and more.
+
+## 🚀 Features
+
+- **Interactive Pin Allocation**: Intuitive chip-centered visualization interface with drag-and-drop pin allocation
+- **Multi-Platform Support**: Supports mainstream microcontrollers including ESP32, Raspberry Pi Pico 2040, STM32 series, 51 MCU, and more
+- **Smart Conflict Detection**: Automatically detects pin conflicts, functional conflicts, and electrical characteristic conflicts
+- **Real-time Validation**: Real-time validation of pin allocation rationality and compatibility
+- **Visual Export**: Supports export to high-quality images, CSV tables, and PDF documents
+- **Pin Mapping**: Multi-directional pin layouts (left, right, top, bottom) with different colors identifying different function types
+- **Built-in Data**: Built-in pin definitions and functional characteristics for various microcontroller models
+- **Cross-platform**: Based on Web technology, supports deployment on browsers, WeChat Mini Programs, and other platforms
+- **Open Source**: MIT license, completely open source
+
+## 🛠 Tech Stack
+
+- **Frontend Framework**: React 18 + TypeScript
+- **Build Tool**: Vite
+- **UI Component Library**: Ant Design
+- **State Management**: Zustand
+- **Chart Visualization**: D3.js
+- **Styling**: Tailwind CSS
+- **Development Tools**: ESLint + Prettier
+
+## 📦 Project Structure
+
+```
+uPinly/
+├── src/
+│   ├── components/                    # React components
+│   │   ├── InteractivePinAllocator/ # Interactive pin allocator
+│   │   │   ├── ChipVisualization.tsx # Chip visualization component
+│   │   │   ├── PinMap.tsx           # Pin mapping component
+│   │   │   ├── AllocationSummary.tsx # Allocation summary component
+│   │   │   └── ExportModal.tsx      # Export modal
+│   │   ├── PinAllocator/            # Traditional pin allocator
+│   │   ├── PinViewer/               # Pin viewer component
+│   │   └── ConflictChecker/         # Conflict checker component
+│   ├── data/                        # Microcontroller data
+│   │   ├── esp32/                   # ESP32 pin definitions
+│   │   ├── pico2040/                # Pico 2040 pin definitions
+│   │   ├── stm32/                   # STM32 pin definitions
+│   │   └── mcu51/                   # 51 MCU pin definitions
+│   ├── hooks/                       # Custom React Hooks
+│   ├── stores/                      # State management
+│   ├── types/                       # TypeScript type definitions
+│   └── utils/                       # Utility functions
+├── public/                          # Static resources
+├── docs/                            # Project documentation
+└── tests/                           # Test files
+```
+
+## 🚀 Quick Start
+
+### Requirements
+
+- Node.js >= 16.0.0
+- npm >= 8.0.0 or yarn >= 1.22.0
+
+### Install Dependencies
+
+```bash
+npm install
+# or
+yarn install
+```
+
+### Local Development
+
+```bash
+npm run dev
+# or
+yarn dev
+```
+
+Visit http://localhost:5173 to view the application
+
+### Build for Production
+
+```bash
+npm run build
+# or
+yarn build
+```
+
+## 🔧 Development & Debugging
+
+### Debug Mode
+
+```bash
+npm run dev:debug
+```
+
+### Code Linting
+
+```bash
+npm run lint
+npm run lint:fix
+```
+
+### Type Checking
+
+```bash
+npm run type-check
+```
+
+## 📱 WeChat Mini Program Support
+
+The project adopts a modular design with core logic separated from UI, making it easy to port to WeChat Mini Programs:
+
+- Core pin allocation logic is in `src/utils/`
+- Data layer is in `src/data/`
+- UI components can be replaced with Mini Program components
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
+
+## 🙏 Acknowledgments
+
+- Thanks to all contributors for their support
+- Thanks to the open source community for excellent tools and libraries
+
+## 📞 Contact Us
+
+- Project Homepage: https://github.com/eggfly/uPinly
+- Issue Tracker: https://github.com/eggfly/uPinly/issues
+- Email: [your-email@example.com]
+
+---
+
+⭐ If this project helps you, please give us a star!
+
+---
+
+# uPinly - 通用引脚分配工具
 
 一个开源的通用引脚GUI分配工具，支持ESP32、Pico 2040、STM32、51单片机等多种微控制器的引脚分配和IO检查。
 
@@ -27,7 +172,7 @@
 ## 📦 项目结构
 
 ```
-uPinPlanner/
+uPinly/
 ├── src/
 │   ├── components/                    # React组件
 │   │   ├── InteractivePinAllocator/ # 交互式引脚分配器
@@ -133,8 +278,8 @@ npm run type-check
 
 ## 📞 联系我们
 
-- 项目主页: https://github.com/eggfly/uPinPlanner
-- 问题反馈: https://github.com/eggfly/uPinPlanner/issues
+- 项目主页: https://github.com/eggfly/uPinly
+- 问题反馈: https://github.com/eggfly/uPinly/issues
 - 邮箱: [your-email@example.com]
 
 ---
