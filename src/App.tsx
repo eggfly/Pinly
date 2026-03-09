@@ -7,6 +7,7 @@ import PinViewer from './components/PinViewer'
 import ConflictChecker from './components/ConflictChecker'
 import InteractivePinAllocator from './components/InteractivePinAllocator'
 import ChipDemo from './components/ChipDemo'
+import HardwareArchitect from './components/HardwareArchitect'
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
             <Route path="/viewer" element={<PinViewer />} />
             <Route path="/conflict" element={<ConflictChecker />} />
             <Route path="/demo" element={<ChipDemo />} />
+            <Route path="/architect" element={<HardwareArchitect />} />
           </Routes>
         </Layout>
       </div>

@@ -70,7 +70,7 @@ export function checkFunctionConflicts(allocations: PinAllocation[]): ConflictIn
   if (uartAllocations.length > 2) {
     conflicts.push({
       type: ConflictType.FUNCTION_CONFLICT,
-      severity: 'medium',
+      severity: 'high',
       message: 'UART功能需要成对使用，当前分配了过多UART引脚',
       pins: uartAllocations.map(a => a.pinId),
       suggestion: 'UART需要TX和RX两个引脚，请检查分配'
@@ -82,7 +82,7 @@ export function checkFunctionConflicts(allocations: PinAllocation[]): ConflictIn
   if (i2cAllocations.length > 2) {
     conflicts.push({
       type: ConflictType.FUNCTION_CONFLICT,
-      severity: 'medium',
+      severity: 'high',
       message: 'I2C功能需要SDA和SCL两个引脚',
       pins: i2cAllocations.map(a => a.pinId),
       suggestion: 'I2C需要SDA和SCL两个引脚，请检查分配'
@@ -94,7 +94,7 @@ export function checkFunctionConflicts(allocations: PinAllocation[]): ConflictIn
   if (spiAllocations.length > 4) {
     conflicts.push({
       type: ConflictType.FUNCTION_CONFLICT,
-      severity: 'medium',
+      severity: 'high',
       message: 'SPI功能需要MISO、MOSI、SCK和CS四个引脚',
       pins: spiAllocations.map(a => a.pinId),
       suggestion: 'SPI需要MISO、MOSI、SCK和CS四个引脚，请检查分配'
@@ -126,16 +126,7 @@ export function checkElectricalConflicts(allocations: PinAllocation[], mcu: MCUT
       }
     }
     
-    // 检查电流限制
-    if (pin.current && pin.current < 20) {
-      conflicts.push({
-        type: ConflictType.CURRENT_CONFLICT,
-        severity: 'medium',
-        message: `引脚 ${pin.name} 的电流限制较低 (${pin.current}mA)`,
-        pins: [pin.id],
-        suggestion: '请检查电流需求是否超过引脚限制'
-      })
-    }
+    // 电流限制检查已移除 - 由用户自行评估
   })
   
   return conflicts

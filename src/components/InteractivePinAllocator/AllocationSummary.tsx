@@ -192,7 +192,7 @@ const AllocationSummary: React.FC<AllocationSummaryProps> = ({
           </Col>
           <Col span={6}>
             <Statistic
-              title="严重冲突"
+              title="冲突"
               value={conflictStats.critical + conflictStats.high}
               valueStyle={{ color: '#ff4d4f' }}
             />
@@ -235,14 +235,6 @@ const AllocationSummary: React.FC<AllocationSummaryProps> = ({
                     {conflictStats.high}
                   </div>
                   <div className="text-sm text-gray-500">高</div>
-                </div>
-              </Col>
-              <Col span={6}>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-yellow-600">
-                    {conflictStats.medium}
-                  </div>
-                  <div className="text-sm text-gray-500">中</div>
                 </div>
               </Col>
               <Col span={6}>

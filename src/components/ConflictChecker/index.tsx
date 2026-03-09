@@ -109,7 +109,6 @@ const ConflictChecker: React.FC = () => {
         <Button 
           key="resolve" 
           type="primary" 
-          size="small"
           onClick={() => handleResolveConflict(`${conflict.type}-${conflict.pins.join('-')}`)}
         >
           解决
@@ -120,7 +119,6 @@ const ConflictChecker: React.FC = () => {
         avatar={
           <Badge 
             count={conflict.pins.length} 
-            size="small"
             style={{ backgroundColor: getSeverityColor(conflict.severity) }}
           >
             <div className="text-2xl">
@@ -147,13 +145,12 @@ const ConflictChecker: React.FC = () => {
                 description={conflict.suggestion}
                 type="info"
                 showIcon
-                size="small"
                 className="mt-2"
               />
             )}
             <div className="flex flex-wrap gap-1">
               {conflict.pins.map(pinId => (
-                <Tag key={pinId} size="small">
+                <Tag key={pinId}>
                   {pinId}
                 </Tag>
               ))}
@@ -200,13 +197,7 @@ const ConflictChecker: React.FC = () => {
             <div className="text-2xl font-bold text-red-600">
               {stats.critical + stats.high}
             </div>
-            <div className="text-sm text-gray-500">严重冲突</div>
-          </div>
-          <div className="text-center">
-            <div className="text-2xl font-bold text-orange-600">
-              {stats.medium}
-            </div>
-            <div className="text-sm text-gray-500">中等冲突</div>
+            <div className="text-sm text-gray-500">冲突</div>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-blue-600">

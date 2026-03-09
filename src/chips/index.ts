@@ -1,40 +1,51 @@
 /**
- * 芯片和开发板实现导出和注册
+ * 芯片和开发板实现导出和自动注册
+ * 使用 import.meta.glob 自动扫描并注册所有芯片
  */
 
-import { registerChip } from '../core/registry';
-import { ESP32Chip } from './esp32/esp32-chip';
-import { ESP32DevKitCBoard } from './esp32/esp32-devkitc-board';
-import { ESP32S3ChipComplete } from './esp32-s3/esp32-s3-chip-complete';
-import { ESP32S3DevKitCBoard } from './esp32-s3/esp32-s3-devkitc-board';
-import { RP2040Chip } from './rp2040/rp2040-chip';
-import { RP2040PicoBoard } from './rp2040/rp2040-pico-board';
+import { registerChip, chipRegistry } from '../core/registry';
+import type { IChip } from '../core/types';
 
-// ========== 注册芯片（Chip）==========
-// 芯片定义：按芯片封装顺序排列的引脚
+// 自动扫描并注册所有芯片文件
+// 匹配所有芯片和开发板文件：*-chip.ts 和 *-board.ts
+// @ts-ignore - Vite 的 import.meta.glob 在 TypeScript 中需要类型声明
+const chipModules = import.meta.glob('./**/*-chip.ts', { eager: true });
+// @ts-ignore
+const boardModules = import.meta.glob('./**/*-board.ts', { eager: true });
 
-registerChip('esp32-chip', () => new ESP32Chip());
-registerChip('esp32-s3-chip', () => new ESP32S3ChipComplete());
-registerChip('rp2040-chip', () => new RP2040Chip());
+// 合并所有模块
+const allModules = { ...chipModules, ...boardModules };
 
-// ========== 注册开发板（Board）==========
-// 开发板定义：按开发板物理引脚顺序排列的引脚
-
-registerChip('esp32-devkitc', () => new ESP32DevKitCBoard());
-registerChip('esp32-s3-devkitc', () => new ESP32S3DevKitCBoard());
-registerChip('rp2040-pico', () => new RP2040PicoBoard());
-
-// ========== 兼容性别名 ==========
-// 为了向后兼容，保留旧的 ID
-registerChip('esp32', () => new ESP32Chip());
-registerChip('esp32-s3', () => new ESP32S3ChipComplete());
-registerChip('rp2040', () => new RP2040Chip());
-
-// 导出芯片类（供高级用法）
-export { ESP32Chip } from './esp32/esp32-chip';
-export { ESP32DevKitCBoard } from './esp32/esp32-devkitc-board';
-export { ESP32S3ChipComplete } from './esp32-s3/esp32-s3-chip-complete';
-export { ESP32S3DevKitCBoard } from './esp32-s3/esp32-s3-devkitc-board';
-export { RP2040Chip } from './rp2040/rp2040-chip';
-export { RP2040PicoBoard } from './rp2040/rp2040-pico-board';
-
+// 自动注册所有芯片
+Object.entries(allModules).forEach(([path, module]) => {
+  // 从模块中提取所有导出的类
+  const exports = module as Record<string, any>;
+  
+  Object.entries(exports).forEach(([exportName, exportValue]) => {
+    // 只处理类，且类名以 Chip 或 Board 结尾
+    if (
+      typeof exportValue === 'function' &&
+      exportValue.prototype &&
+      (exportName.endsWith('Chip') || exportName.endsWith('Board'))
+    ) {
+      try {
+        // 创建临时实例以获取 metadata
+        const instance = new exportValue() as IChip;
+        const metadata = instance.getMetadata();
+        
+        if (metadata && metadata.id) {
+          // 检查是否已注册，避免重复
+          if (!chipRegistry.hasChip(metadata.id)) {
+            // 使用 metadata.id 作为注册 ID
+            registerChip(metadata.id, () => new exportValue());
+            console.log(`[AutoRegister] 已自动注册芯片: ${metadata.id} (${exportName})`);
+          } else {
+            console.log(`[AutoRegister] 芯片 ${metadata.id} 已存在，跳过注册`);
+          }
+        }
+      } catch (error) {
+        console.warn(`[AutoRegister] 无法注册 ${exportName} from ${path}:`, error);
+      }
+    }
+  });
+});

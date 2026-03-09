@@ -16,6 +16,8 @@ import ESP32S3QFNVisualization from './ESP32S3QFNVisualization'
 import PinTableList from './PinTableList'
 import AllocationSummary from './AllocationSummary'
 import ExportModal from './ExportModal'
+import AIPlanningPanel from './AIPlanningPanel'
+import { PinAllocation as CorePinAllocation } from '@/core/types'
 
 const { Title, Text } = Typography
 const { Option } = Select
@@ -54,6 +56,61 @@ const InteractivePinAllocator: React.FC = () => {
     if (a.deviceType === DeviceType.CHIP && b.deviceType === DeviceType.BOARD) return 1;
     return a.name.localeCompare(b.name);
   });
+
+  // 启动时 dump 下拉菜单 items 到日志
+  React.useEffect(() => {
+    console.log('=== [InteractivePinAllocator] 下拉菜单 Items Dump ===');
+    console.log('所有注册的芯片数量:', allChips.length);
+    console.log('所有注册的芯片列表:', allChips.map(c => ({ id: c.id, name: c.name, deviceType: c.deviceType })));
+    console.log('mainChipIds:', Array.from(mainChipIds));
+    console.log('过滤后的 availableChips 数量:', availableChips.length);
+    console.log('过滤后的 availableChips 列表:', availableChips.map(c => ({ id: c.id, name: c.name, deviceType: c.deviceType })));
+    console.log('排序后的 sortedChips 数量:', sortedChips.length);
+    console.log('排序后的 sortedChips 列表:', sortedChips.map(c => ({ id: c.id, name: c.name, deviceType: c.deviceType })));
+    
+    // 检查重复
+    const idCounts = new Map<string, number>();
+    allChips.forEach(c => {
+      idCounts.set(c.id, (idCounts.get(c.id) || 0) + 1);
+    });
+    const duplicates = Array.from(idCounts.entries()).filter(([_, count]) => count > 1);
+    if (duplicates.length > 0) {
+      console.warn('发现重复的芯片 ID:', duplicates);
+    }
+    
+    // 检查 sortedChips 中是否有重复
+    const sortedIds = sortedChips.map(c => c.id);
+    const uniqueSortedIds = new Set(sortedIds);
+    if (sortedIds.length !== uniqueSortedIds.size) {
+      console.error('sortedChips 中有重复项!', {
+        total: sortedIds.length,
+        unique: uniqueSortedIds.size,
+        duplicates: sortedIds.filter((id, index) => sortedIds.indexOf(id) !== index)
+      });
+    }
+    
+    // 检查 Option 渲染时的重复
+    const optionValues: (MCUType | null)[] = [];
+    sortedChips.forEach(chip => {
+      let mcuType: MCUType | null = null;
+      if (chip.id === 'esp32-chip' || chip.id === 'esp32-devkitc') {
+        mcuType = MCUType.ESP32;
+      } else if (chip.id === 'esp32-s3-chip' || chip.id === 'esp32-s3-devkitc') {
+        mcuType = MCUType.ESP32_S3;
+      } else if (chip.id === 'rp2040-chip' || chip.id === 'rp2040-pico') {
+        mcuType = MCUType.PICO2040;
+      }
+      optionValues.push(mcuType);
+    });
+    const uniqueOptionValues = new Set(optionValues.filter(v => v !== null));
+    if (optionValues.filter(v => v !== null).length !== uniqueOptionValues.size) {
+      console.error('Option values 中有重复!', {
+        all: optionValues,
+        unique: Array.from(uniqueOptionValues)
+      });
+    }
+    console.log('=== [InteractivePinAllocator] Dump 结束 ===');
+  }, []); // 只在组件挂载时执行一次
 
   // 获取当前MCU的引脚定义（兼容旧系统）
   const pins = getMCUPins(selectedMCU)
@@ -126,8 +183,45 @@ const InteractivePinAllocator: React.FC = () => {
     setShowExportModal(true)
   }
 
+  // 处理AI规划结果应用
+  const handleApplyAIAllocations = (aiAllocations: CorePinAllocation[]) => {
+    // 转换core类型的PinAllocation到store类型
+    aiAllocations.forEach(coreAlloc => {
+      const existingAllocation = allocations.find(a => a.pinId === coreAlloc.pinId);
+      
+      if (existingAllocation) {
+        // 更新现有分配
+        addAllocation({
+          ...existingAllocation,
+          functionName: coreAlloc.functionName,
+          customName: coreAlloc.customName || existingAllocation.customName,
+          notes: coreAlloc.notes || existingAllocation.notes,
+        });
+      } else {
+        // 创建新分配
+        addAllocation({
+          pinId: coreAlloc.pinId,
+          pinFunction: coreAlloc.functionName as PinFunction, // 兼容旧类型
+          functionName: coreAlloc.functionName,
+          customName: coreAlloc.customName,
+          gpioMatrixFunction: coreAlloc.gpioMatrixFunction as any,
+          notes: coreAlloc.notes,
+        });
+      }
+    });
+    
+    message.success(`已应用 ${aiAllocations.length} 个AI建议的引脚分配`);
+  }
+
   return (
     <div className="space-y-6">
+      {/* AI规划面板 */}
+      <AIPlanningPanel
+        selectedMCU={selectedMCU}
+        currentAllocations={allocations}
+        onApplyAllocations={handleApplyAIAllocations}
+      />
+
       {/* 头部控制区 */}
       <Card>
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
@@ -172,7 +266,7 @@ const InteractivePinAllocator: React.FC = () => {
                   <Option key={chip.id} value={mcuType}>
                     <Space>
                       <span>{displayName}</span>
-                      <Tag color={deviceTypeColor} size="small">
+                      <Tag color={deviceTypeColor}>
                         {deviceTypeLabel}
                       </Tag>
                     </Space>
@@ -206,68 +300,57 @@ const InteractivePinAllocator: React.FC = () => {
         </div>
       </Card>
 
-      {/* 统计信息 */}
-      <Card>
+      {/* 芯片可视化和统计信息（并排显示） */}
+      <Card title={t('allocator.chipLayout')} size="small">
         <Row gutter={16}>
-          <Col span={6}>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-primary-600">
-                {allocations.length}
-              </div>
-              <div className="text-sm text-gray-500">{t('allocator.allocatedPins')}</div>
-            </div>
+          <Col flex="auto">
+            {/* 根据 MCU 类型选择不同的可视化组件 */}
+            {selectedMCU === MCUType.ESP32_S3 ? (
+              <ESP32S3QFNVisualization
+                pins={pins}
+                allocations={allocations}
+                conflicts={conflicts}
+                onPinClick={handlePinClick}
+                selectedPin={selectedPin}
+                hoveredPin={hoveredPin}
+                onPinHover={setHoveredPin}
+              />
+            ) : (
+              <ChipVisualizationSVG
+                pins={pins}
+                allocations={allocations}
+                conflicts={conflicts}
+                onPinClick={handlePinClick}
+                selectedPin={selectedPin}
+                hoveredPin={hoveredPin}
+                onPinHover={setHoveredPin}
+              />
+            )}
           </Col>
-          <Col span={6}>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-red-600">
-                {conflicts.filter(c => c.severity === 'high' || c.severity === 'critical').length}
+          <Col flex="200px">
+            {/* 统计信息（侧面显示） */}
+            <div className="space-y-4">
+              <div className="text-center p-3 bg-blue-50 rounded">
+                <div className="text-xl font-bold text-primary-600">
+                  {allocations.length}
+                </div>
+                <div className="text-xs text-gray-600 mt-1">{t('allocator.allocatedPins')}</div>
               </div>
-              <div className="text-sm text-gray-500">{t('allocator.criticalConflicts')}</div>
-            </div>
-          </Col>
-          <Col span={6}>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-yellow-600">
-                {conflicts.filter(c => c.severity === 'medium').length}
+              <div className="text-center p-3 bg-red-50 rounded">
+                <div className="text-xl font-bold text-red-600">
+                  {conflicts.filter(c => c.severity === 'high' || c.severity === 'critical').length}
+                </div>
+                <div className="text-xs text-gray-600 mt-1">冲突</div>
               </div>
-              <div className="text-sm text-gray-500">{t('allocator.mediumConflicts')}</div>
-            </div>
-          </Col>
-          <Col span={6}>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">
-                {pins.length - allocations.length}
+              <div className="text-center p-3 bg-green-50 rounded">
+                <div className="text-xl font-bold text-green-600">
+                  {pins.length - allocations.length}
+                </div>
+                <div className="text-xs text-gray-600 mt-1">{t('allocator.availablePins')}</div>
               </div>
-              <div className="text-sm text-gray-500">{t('allocator.availablePins')}</div>
             </div>
           </Col>
         </Row>
-      </Card>
-
-      {/* 芯片可视化 */}
-      <Card title={t('allocator.chipLayout')} size="small">
-        {/* 根据 MCU 类型选择不同的可视化组件 */}
-        {selectedMCU === MCUType.ESP32_S3 ? (
-          <ESP32S3QFNVisualization
-            pins={pins}
-            allocations={allocations}
-            conflicts={conflicts}
-            onPinClick={handlePinClick}
-            selectedPin={selectedPin}
-            hoveredPin={hoveredPin}
-            onPinHover={setHoveredPin}
-          />
-        ) : (
-          <ChipVisualizationSVG
-            pins={pins}
-            allocations={allocations}
-            conflicts={conflicts}
-            onPinClick={handlePinClick}
-            selectedPin={selectedPin}
-            hoveredPin={hoveredPin}
-            onPinHover={setHoveredPin}
-          />
-        )}
       </Card>
 
       {/* 引脚列表表格 */}

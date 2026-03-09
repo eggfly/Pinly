@@ -113,8 +113,10 @@ export interface MCUDefinition {
 // 引脚分配接口
 export interface PinAllocation {
   pinId: string
-  pinFunction: PinFunction
+  pinFunction: PinFunction  // 保留用于向后兼容
+  functionName?: string     // 新字段，对应 core/types 中的 functionName
   customName?: string
+  gpioMatrixFunction?: any  // GPIO Matrix 功能（PinSignalInfo 类型）
   notes?: string
 }
 

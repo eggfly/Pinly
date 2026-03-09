@@ -143,20 +143,12 @@ const ESP32S3Allocator: React.FC = () => {
               <div className="text-sm text-gray-500">{t('allocator.allocatedPins')}</div>
             </div>
           </Col>
-          <Col span={6}>
+          <Col span={8}>
             <div className="text-center">
               <div className="text-2xl font-bold text-red-600">
                 {conflicts.filter(c => c.severity === 'high' || c.severity === 'critical').length}
               </div>
-              <div className="text-sm text-gray-500">{t('allocator.criticalConflicts')}</div>
-            </div>
-          </Col>
-          <Col span={6}>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-yellow-600">
-                {conflicts.filter(c => c.severity === 'medium').length}
-              </div>
-              <div className="text-sm text-gray-500">{t('allocator.mediumConflicts')}</div>
+              <div className="text-sm text-gray-500">冲突</div>
             </div>
           </Col>
           <Col span={6}>

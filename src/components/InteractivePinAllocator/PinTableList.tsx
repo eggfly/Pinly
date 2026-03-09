@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { ExclamationCircleOutlined, CheckCircleOutlined } from '@ant-design/icons'
 import { PinDefinition, PinAllocation, ConflictInfo } from '@/types'
 import type { ColumnsType } from 'antd/es/table'
+import EditableAllocationCell from './EditableAllocationCell'
+import { usePinStore } from '@/stores/usePinStore'
 
 interface PinTableListProps {
   pins: PinDefinition[]
@@ -25,6 +27,7 @@ const PinTableList: React.FC<PinTableListProps> = ({
   onPinHover,
 }) => {
   const { t } = useTranslation()
+  const { addAllocation, updateAllocation } = usePinStore()
   // 获取引脚状态
   const getPinStatus = (pinId: string) => {
     const allocation = allocations.find(a => a.pinId === pinId)
@@ -124,20 +127,38 @@ const PinTableList: React.FC<PinTableListProps> = ({
     {
       title: t('pinTable.allocation'),
       key: 'allocation',
-      width: 150,
+      width: 300,
       render: (_: any, pin: PinDefinition) => {
         const { allocation } = getPinStatus(pin.id)
-        if (allocation) {
-          return (
-            <div>
-              <Tag color="green">{allocation.pinFunction.toUpperCase()}</Tag>
-              {allocation.customName && (
-                <div className="text-xs text-gray-500 mt-1">{allocation.customName}</div>
-              )}
-            </div>
-          )
+        
+        // 处理保存
+        const handleSave = (updates: any) => {
+          if (allocation) {
+            // 更新现有分配
+            updateAllocation(pin.id, {
+              ...updates,
+              // 如果有 gpioMatrixFunction，更新 functionName
+              functionName: updates.gpioMatrixFunction?.type || allocation.pinFunction || 'gpio',
+            })
+          } else {
+            // 创建新分配
+            const functionName = updates.gpioMatrixFunction?.type || 'gpio'
+            addAllocation({
+              pinId: pin.id,
+              pinFunction: functionName as any, // 向后兼容
+              functionName,
+              ...updates,
+            })
+          }
         }
-        return <span className="text-gray-400">{t('pinTable.unallocated')}</span>
+        
+        return (
+          <EditableAllocationCell
+            pin={pin as any}
+            allocation={allocation as any}
+            onSave={handleSave}
+          />
+        )
       },
     },
     {
@@ -246,6 +267,21 @@ const PinTableList: React.FC<PinTableListProps> = ({
   
   return (
     <div className="w-full">
+      <style>{`
+        .compact-pin-table .ant-table-tbody > tr > td {
+          padding: 4px 8px !important;
+          font-size: 12px;
+          line-height: 1.2;
+        }
+        .compact-pin-table .ant-table-thead > tr > th {
+          padding: 6px 8px !important;
+          font-size: 12px;
+          line-height: 1.2;
+        }
+        .compact-pin-table .ant-table-tbody > tr {
+          height: 32px;
+        }
+      `}</style>
       <Table
         columns={columns}
         dataSource={tableData}
@@ -253,6 +289,7 @@ const PinTableList: React.FC<PinTableListProps> = ({
         pagination={false}
         scroll={{ x: 1200, y: 600 }}
         size="small"
+        className="compact-pin-table"
         onRow={(pin) => ({
           onClick: () => onPinClick(pin),
           onMouseEnter: () => onPinHover(pin.id),

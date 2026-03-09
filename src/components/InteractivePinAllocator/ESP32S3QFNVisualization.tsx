@@ -12,7 +12,7 @@ interface ESP32S3QFNVisualizationProps {
 }
 
 // QFN-56 封装尺寸（7x7mm，56 引脚）
-const QFN_SIZE = 280 // SVG 单位，放大显示
+const QFN_SIZE = 168 // SVG 单位，60% 尺寸（280 * 0.6）
 
 // 计算引脚位置（QFN 封装，四周分布）
 // 基于每边的实际引脚数量和芯片中心位置
@@ -33,25 +33,25 @@ const calculatePinPosition = (
       return {
         x: chipCenterX - halfChip + spacing * (index + 1),
         y: chipCenterY - halfChip,
-        angle: 0,
+        angle: 90, // 竖着排列
       }
     case 'right':
       return {
         x: chipCenterX + halfChip,
         y: chipCenterY - halfChip + spacing * (index + 1),
-        angle: 90,
+        angle: 0, // 横向排列
       }
     case 'bottom':
       return {
         x: chipCenterX + halfChip - spacing * (index + 1),
         y: chipCenterY + halfChip,
-        angle: 180,
+        angle: -90, // 竖着排列（从上往下）
       }
     case 'left':
       return {
         x: chipCenterX - halfChip,
         y: chipCenterY + halfChip - spacing * (index + 1),
-        angle: 270,
+        angle: 0, // 横向排列
       }
     default:
       return { x: 0, y: 0, angle: 0 }
@@ -114,9 +114,15 @@ const ESP32S3QFNVisualization: React.FC<ESP32S3QFNVisualizationProps> = ({
   }) => {
   const [tooltip, setTooltip] = useState<{ pin: PinDefinition; x: number; y: number } | null>(null)
   
+  // 引脚延伸长度
+  const pinLength = 20
+  // 计算实际需要的 SVG 尺寸（芯片 + 引脚延伸 + 最小边距）
+  const svgPadding = 10 // 最小边距，减少空白
+  const svgSize = QFN_SIZE + pinLength * 2 + svgPadding * 2
+  
   // 芯片中心位置（在 SVG 中）- 必须在组件顶部定义
-  const chipCenterX = (QFN_SIZE + 100) / 2
-  const chipCenterY = (QFN_SIZE + 100) / 2
+  const chipCenterX = svgSize / 2
+  const chipCenterY = svgSize / 2
   const chipSizeInSVG = QFN_SIZE
   
   // 调试日志
@@ -224,7 +230,6 @@ const ESP32S3QFNVisualization: React.FC<ESP32S3QFNVisualizationProps> = ({
     const svgY = pos.y
     
     // 引脚位置（从芯片边缘向外延伸）
-    const pinLength = 20
     let pinX = svgX
     let pinY = svgY
     
@@ -305,8 +310,8 @@ const ESP32S3QFNVisualization: React.FC<ESP32S3QFNVisualizationProps> = ({
           fill="#2c3e50"
           fontFamily="sans-serif"
           fontSize="10px"
-          textAnchor="middle"
-          dominantBaseline="middle"
+          textAnchor={side === 'top' || side === 'bottom' ? 'middle' : 'middle'}
+          dominantBaseline={side === 'top' || side === 'bottom' ? 'middle' : 'middle'}
           transform={`rotate(${pos.angle} ${pinX} ${pinY})`}
           style={{ pointerEvents: 'none', userSelect: 'none' }}
         >
@@ -331,11 +336,11 @@ const ESP32S3QFNVisualization: React.FC<ESP32S3QFNVisualizationProps> = ({
   return (
     <div className="flex justify-center relative w-full">
       <svg
-        width={QFN_SIZE + 100}
-        height={QFN_SIZE + 100}
-        viewBox={`0 0 ${QFN_SIZE + 100} ${QFN_SIZE + 100}`}
+        width={svgSize}
+        height={svgSize}
+        viewBox={`0 0 ${svgSize} ${svgSize}`}
         className="border border-gray-200 rounded-lg cursor-pointer bg-white shadow-md"
-        style={{ maxWidth: '100%', height: 'auto', minHeight: '400px' }}
+        style={{ maxWidth: '100%', height: 'auto', display: 'block' }}
         xmlns="http://www.w3.org/2000/svg"
         preserveAspectRatio="xMidYMid meet"
       >

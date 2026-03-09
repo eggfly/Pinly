@@ -7,7 +7,8 @@ import {
   EyeOutlined, 
   WarningOutlined,
   SettingOutlined,
-  GithubOutlined 
+  GithubOutlined,
+  RobotOutlined
 } from '@ant-design/icons'
 
 const { Header, Content, Footer } = AntLayout
@@ -41,6 +42,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       key: '/conflict',
       icon: <WarningOutlined />,
       label: <Link to="/conflict">{t('nav.conflict')}</Link>,
+    },
+    {
+      key: '/architect',
+      icon: <RobotOutlined />,
+      label: <Link to="/architect">硬件AI架构师</Link>,
     },
   ]
 

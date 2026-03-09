@@ -3,4 +3,5 @@
  */
 
 export * from './conflict-detector';
+export * from './ai-pin-planner';
 

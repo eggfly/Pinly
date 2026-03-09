@@ -371,8 +371,11 @@ export interface PinAllocation {
   /** 分配的功能名称 */
   functionName: string;
   
-  /** 自定义名称 */
+  /** 自定义名称（用户定义的外设名称，如 I2C_SDA, I2C_SCL） */
   customName?: string;
+  
+  /** GPIO Matrix 功能（选择的信号，如 I2C0 SDA） */
+  gpioMatrixFunction?: PinSignalInfo;
   
   /** 备注 */
   notes?: string;

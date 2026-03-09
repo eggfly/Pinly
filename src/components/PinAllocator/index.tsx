@@ -1,10 +1,13 @@
 import React, { useState, useEffect } from 'react'
 import { Card, Select, Input, Button, Space, Typography, Row, Col, message } from 'antd'
 import { SearchOutlined, ClearOutlined, SaveOutlined } from '@ant-design/icons'
+import { useTranslation } from 'react-i18next'
 import { usePinStore } from '@/stores/usePinStore'
 import { MCUType, PinFunction } from '@/types'
 import { getMCUPins } from '@/utils/conflictChecker'
 import { checkAllConflicts } from '@/utils/conflictChecker'
+import { getAllChipMetadata } from '@/core/registry'
+import { DeviceType } from '@/core/types'
 import PinCard from './PinCard'
 
 const { Title, Text } = Typography
@@ -43,6 +46,40 @@ const PinAllocator: React.FC = () => {
     if (a.deviceType === DeviceType.CHIP && b.deviceType === DeviceType.BOARD) return 1;
     return a.name.localeCompare(b.name);
   });
+
+  // 启动时 dump 下拉菜单 items 到日志
+  useEffect(() => {
+    console.log('=== [PinAllocator] 下拉菜单 Items Dump ===');
+    console.log('所有注册的芯片数量:', allChips.length);
+    console.log('所有注册的芯片列表:', allChips.map(c => ({ id: c.id, name: c.name, deviceType: c.deviceType })));
+    console.log('mainChipIds:', Array.from(mainChipIds));
+    console.log('过滤后的 availableChips 数量:', availableChips.length);
+    console.log('过滤后的 availableChips 列表:', availableChips.map(c => ({ id: c.id, name: c.name, deviceType: c.deviceType })));
+    console.log('排序后的 sortedChips 数量:', sortedChips.length);
+    console.log('排序后的 sortedChips 列表:', sortedChips.map(c => ({ id: c.id, name: c.name, deviceType: c.deviceType })));
+    
+    // 检查重复
+    const idCounts = new Map<string, number>();
+    allChips.forEach(c => {
+      idCounts.set(c.id, (idCounts.get(c.id) || 0) + 1);
+    });
+    const duplicates = Array.from(idCounts.entries()).filter(([_, count]) => count > 1);
+    if (duplicates.length > 0) {
+      console.warn('发现重复的芯片 ID:', duplicates);
+    }
+    
+    // 检查 sortedChips 中是否有重复
+    const sortedIds = sortedChips.map(c => c.id);
+    const uniqueSortedIds = new Set(sortedIds);
+    if (sortedIds.length !== uniqueSortedIds.size) {
+      console.error('sortedChips 中有重复项!', {
+        total: sortedIds.length,
+        unique: uniqueSortedIds.size,
+        duplicates: sortedIds.filter((id, index) => sortedIds.indexOf(id) !== index)
+      });
+    }
+    console.log('=== [PinAllocator] Dump 结束 ===');
+  }, []); // 只在组件挂载时执行一次
 
   const [selectedPin, setSelectedPin] = useState<string | null>(null)
 
@@ -172,23 +209,15 @@ const PinAllocator: React.FC = () => {
               <div className="text-sm text-gray-500">已分配引脚</div>
             </div>
           </Col>
-          <Col span={6}>
+          <Col span={8}>
             <div className="text-center">
               <div className="text-2xl font-bold text-red-600">
                 {conflicts.filter(c => c.severity === 'high' || c.severity === 'critical').length}
               </div>
-              <div className="text-sm text-gray-500">严重冲突</div>
+              <div className="text-sm text-gray-500">冲突</div>
             </div>
           </Col>
-          <Col span={6}>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-yellow-600">
-                {conflicts.filter(c => c.severity === 'medium').length}
-              </div>
-              <div className="text-sm text-gray-500">中等冲突</div>
-            </div>
-          </Col>
-          <Col span={6}>
+          <Col span={8}>
             <div className="text-center">
               <div className="text-2xl font-bold text-green-600">
                 {pins.length - allocations.length}
